@@ -25,9 +25,9 @@ public class FoodSeed extends Seed {
 
     /**NeoForge Override*/ @SuppressWarnings("unused")
     public boolean canBeHurtBy(ItemStack stack, DamageSource source) {
-        if (source.is(DamageTypes.CACTUS))
-            return false;
-        return stack.canBeHurtBy(source);
+        // Cactus never hurts the fruit. Not stack.canBeHurtBy(source): on NeoForge that calls this method again
+        // (endless recursion, StackOverflowError on the first tick of a dropped fruit); the stack checks the rest itself.
+        return !source.is(DamageTypes.CACTUS);
     }
 
 }
