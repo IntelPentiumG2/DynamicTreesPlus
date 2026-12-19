@@ -19,8 +19,8 @@ public class CactusFamily extends Family {
     }
 
     @Override
-    public BlockBehaviour.Properties getBranchProperties() {
-        return super.getBranchProperties()
+    public BlockBehaviour.Properties defaultBranchProperties() {
+        return super.defaultBranchProperties()
                 .sound(SoundType.WOOL)
                 .mapColor(MapColor.PLANT);
     }

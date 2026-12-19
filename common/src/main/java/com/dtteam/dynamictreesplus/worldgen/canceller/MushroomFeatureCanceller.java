@@ -31,12 +31,12 @@ public class MushroomFeatureCanceller<T extends FeatureConfiguration> extends Fe
 
         // Mushrooms come in RandomBooleanFeatureConfiguration or RandomFeatureConfiguration
         if (configuredFeature.config() instanceof RandomFeatureConfiguration randomFeatureConfig) {
-            return randomFeatureContainsConfigClass(randomFeatureConfig.getSubFeatures())
+            return randomFeatureContainsConfigClass(randomFeatureConfig.features.stream().map(w -> w.feature.value().feature().value()))
                     && featureCancellations.shouldCancelNamespace(featureRegistryName.getNamespace());
         }
 
         if (configuredFeature.config() instanceof RandomBooleanFeatureConfiguration randomBoolConfig) {
-            return randomFeatureContainsConfigClass(randomBoolConfig.getSubFeatures())
+            return randomFeatureContainsConfigClass(randomBoolConfig.getSubFeatures().map(Holder::value))
                     && featureCancellations.shouldCancelNamespace(featureRegistryName.getNamespace());
         }
 
@@ -44,9 +44,8 @@ public class MushroomFeatureCanceller<T extends FeatureConfiguration> extends Fe
         return this.mushroomFeatureConfigClass.isInstance(configuredFeature.config());
     }
 
-    // getSubFeatures now hands back Holders rather than the configured features themselves.
-    private boolean randomFeatureContainsConfigClass(Stream<Holder<ConfiguredFeature<?, ?>>> randomFeatureConfig) {
-        Stream<FeatureConfiguration> stream = randomFeatureConfig.map(holder -> holder.value().config());
+    private boolean randomFeatureContainsConfigClass(Stream<ConfiguredFeature<?, ?>> randomFeatureConfig) {
+        Stream<FeatureConfiguration> stream = randomFeatureConfig.map(ConfiguredFeature::config);
         return stream.anyMatch(this.mushroomFeatureConfigClass::isInstance);
     }
 

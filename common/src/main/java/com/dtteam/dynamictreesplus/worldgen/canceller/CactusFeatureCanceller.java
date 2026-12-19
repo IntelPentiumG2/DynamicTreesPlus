@@ -11,12 +11,13 @@ import net.minecraft.world.level.block.CactusBlock;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockColumnConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
-import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
+import net.minecraft.world.level.levelgen.feature.configurations.VegetationPatchConfiguration;
 import net.minecraft.world.level.levelgen.feature.stateproviders.SimpleStateProvider;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 /**
- * This class cancels any feature whose config is a {@link BlockColumnConfiguration} placing a block that
- * extends the cactus block class given (by default {@link CactusBlock}).
+ * This class cancels any features that have a config that extends {@link VegetationPatchConfiguration} and that
+ * has a block set within that class that extends the cactus block class given (by default {@link CactusBlock}).
  *
  * @author Harley O'Connor
  */
@@ -37,24 +38,21 @@ public class CactusFeatureCanceller<T extends Block> extends FeatureCanceller {
         if (featureResLoc == null)
             return false;
 
-        // Up to 1.21.1 the cactus patch was a random_patch wrapping a block_column, so the inner
-        // placed feature had to be unwrapped first. Since 26.1 the configured feature is the
-        // block_column itself and the scattering lives in the placement modifiers.
         FeatureConfiguration featureConfig = configuredFeature.config();
+
+        if (featureConfig instanceof VegetationPatchConfiguration randomPatchConfiguration) {
+            PlacedFeature placedFeature = randomPatchConfiguration.vegetationFeature.value();
+            featureConfig = placedFeature.feature().value().config();
+        }
 
         if (!(featureConfig instanceof BlockColumnConfiguration blockColumnConfiguration) || !featureCancellations.shouldCancelNamespace(featureResLoc.getNamespace())) {
             return false;
         }
 
         for (BlockColumnConfiguration.Layer layer : blockColumnConfiguration.layers()) {
-            final BlockStateProvider stateProvider = layer.state();
-            if (!(stateProvider instanceof SimpleStateProvider)) {
-                continue;
-            }
 
-            // SimpleStateProvider ignores the level, random and position, so a null level is safe here;
-            // the instanceof check above guarantees we never reach a provider that would read it.
-            if (this.cactusBlockClass.isInstance(stateProvider.getState(null, PLACEHOLDER_RANDOM, BlockPos.ZERO).getBlock())) {
+            if (layer.state() instanceof SimpleStateProvider ssp &&
+                    this.cactusBlockClass.isInstance(ssp.getState(null, PLACEHOLDER_RANDOM, BlockPos.ZERO).getBlock())) {
                 return true;
             }
         }

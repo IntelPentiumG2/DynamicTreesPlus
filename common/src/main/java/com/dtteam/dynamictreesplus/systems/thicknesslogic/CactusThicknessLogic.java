@@ -21,13 +21,13 @@ public abstract class CactusThicknessLogic extends RegistryEntry<CactusThickness
 
     public static final Registry<CactusThicknessLogic> REGISTRY = new SimpleRegistry<>(CactusThicknessLogic.class, NULL_LOGIC);
 
-    @Override
-    public final Class<CactusThicknessLogic> getRegistryType() {
-        return REGISTRY.getType();
-    }
-
     public CactusThicknessLogic(Identifier registryName) {
         super(registryName);
+    }
+
+    @Override
+    public Class<CactusThicknessLogic> getRegistryType() {
+        return CactusThicknessLogic.class;
     }
 
     public abstract CactusBranchBlock.CactusThickness thicknessAfterGrowthSignal(Level world, BlockPos pos, GrowSignal signal, CactusBranchBlock.CactusThickness currentThickness);

@@ -10,6 +10,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
@@ -22,7 +23,7 @@ public class CactusFruit extends Fruit {
     }
 
     @Override
-    protected FruitBlock makeBlock(Identifier id, Block.Properties properties) {
+    protected FruitBlock createBlock(Identifier id, BlockBehaviour.Properties properties) {
         return new CactusFruitBlock(id, properties, this);
     }
 

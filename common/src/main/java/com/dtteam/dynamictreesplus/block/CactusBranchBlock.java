@@ -137,15 +137,14 @@ public class CactusBranchBlock extends BranchBlock {
         return false; // Do nothing. Cacti don't rot.
     }
 
-    // Cactus does not burn, so the fire properties are accepted and ignored.
     @Override
     public BranchBlock setFlammability(int flammability) {
-        return this;
+        return this; // cactus does not burn; null broke the chained calls
     }
 
     @Override
     public BranchBlock setFireSpreadSpeed(int fireSpreadSpeed) {
-        return this;
+        return this; // cactus does not burn; null broke the chained calls
     }
 
     ///////////////////////////////////////////
@@ -155,13 +154,12 @@ public class CactusBranchBlock extends BranchBlock {
     private static final double hurtMovementDelta = 0.003;
 
     @Override
-    protected void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entity,
-                                InsideBlockEffectApplier effectApplier, boolean isPrecise) {
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
         boolean damage = false;
         if (DTPConfigs.CACTUS_PRICKLE_ON_MOVE_ONLY.get() && entity instanceof LivingEntity) {
             boolean falling = entity.getDeltaMovement().y < 0;
             entity.setDeltaMovement(entity.getDeltaMovement().x * 0.25, entity.getDeltaMovement().y * (falling ? 0.5 : 1), entity.getDeltaMovement().z * 0.25);
-            if (!worldIn.isClientSide() && (entity.xOld != entity.getX() || entity.yOld != entity.getY() || entity.zOld != entity.getZ())) {
+            if (!level.isClientSide() && (entity.xOld != entity.getX() || entity.yOld != entity.getY() || entity.zOld != entity.getZ())) {
                 double xMovement = Math.abs(entity.getX() - entity.xOld);
                 double yMovement = Math.abs(entity.getY() - entity.yOld);
                 double zMovement = Math.abs(entity.getZ() - entity.zOld);
@@ -173,9 +171,8 @@ public class CactusBranchBlock extends BranchBlock {
             damage = true;
         }
 
-        if (damage) entity.hurt(worldIn.damageSources().cactus(), 1.0F);
+        if (damage) entity.hurt(level.damageSources().cactus(), 1.0F);
     }
-
 
     @Nullable
     @Override
@@ -295,11 +292,11 @@ public class CactusBranchBlock extends BranchBlock {
 
 
     @Override
-    public Connections getConnectionData(@NotNull BlockGetter world, @NotNull BlockPos pos, @NotNull BlockState state) {
+    public Connections getConnectionData(@NotNull BlockGetter level, @NotNull BlockPos pos, @NotNull BlockState state) {
         Connections connections = new Connections();
 
         for (Direction dir : Direction.values()) {
-            connections.setRadius(dir, this.getSideConnectionRadius(world, pos, dir));
+            connections.setRadius(dir, this.getSideConnectionRadius(level, pos, dir));
         }
 
         return connections;

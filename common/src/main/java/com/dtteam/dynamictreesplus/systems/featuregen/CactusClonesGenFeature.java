@@ -12,7 +12,6 @@ import com.dtteam.dynamictrees.utility.CoordUtils;
 import com.dtteam.dynamictrees.worldgen.DynamicTreeGenerationContext;
 import com.dtteam.dynamictreesplus.block.CactusBranchBlock;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.SectionPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.WorldGenRegion;
@@ -84,7 +83,7 @@ public class CactusClonesGenFeature extends GenFeature {
 
     private boolean placeCloneAtLocation(LevelContext levelContext, BlockPos cloneRootPos, Species species, boolean worldgen) {
         LevelAccessor level = levelContext.accessor();
-        ChunkPos chunkPos = new ChunkPos(SectionPos.blockToSectionCoord(cloneRootPos.getX()), SectionPos.blockToSectionCoord(cloneRootPos.getZ()));
+        ChunkPos chunkPos = ChunkPos.containing(cloneRootPos);
         if (!level.hasChunk(chunkPos.x(), chunkPos.z())) return false;
         for (int i = 1; i >= -1; i--) {
             BlockPos offsetRootPos = cloneRootPos.above(i);
